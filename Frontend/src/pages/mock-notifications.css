@@ -5,7 +5,7 @@
   --mock-line: #d7e2da;
   --mock-text: #1e332a;
   --mock-muted: #52675d;
-  --mock-accent: #12614c;
+  --mock-accent: #584399;
   --mock-hover: #e6f3eb;
   --mock-bubble: #d9f3e6;
   --mock-danger: #9a3044;
@@ -21,7 +21,7 @@ html[data-theme="dark"] .mock-inbox {
   --mock-line: #31473c;
   --mock-text: #f0fff5;
   --mock-muted: #b1c6ba;
-  --mock-accent: #92e0bb;
+  --mock-accent: #d3bfff;
   --mock-hover: #263b30;
   --mock-bubble: #244637;
   --mock-danger: #ffadc0;
@@ -81,7 +81,7 @@ html[data-theme="dark"] .mock-inbox :is(input, select, textarea) {
   flex-wrap: wrap;
   gap: 8px;
 }
-.mock-badge, .mock-bubble header span {
+.mock-badge {
   padding: 4px 8px;
   border: 1px solid var(--mock-line);
   border-radius: 99px;
@@ -92,20 +92,26 @@ html[data-theme="dark"] .mock-inbox :is(input, select, textarea) {
 .mock-workspace {
   display: grid;
   grid-template-columns: minmax(255px, 32%) minmax(0, 1fr);
-  min-height: 65vh;
+  height: clamp(420px, 72dvh, 860px);
   overflow: hidden;
   border: 1px solid var(--mock-line);
   border-radius: 18px;
   background: var(--mock-panel);
 }
-.mock-conversations { border-right: 1px solid var(--mock-line); }
+.mock-conversations {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  border-right: 1px solid var(--mock-line);
+}
 .mock-conversations > header {
   display: grid;
   gap: 10px;
   padding: 16px;
   border-bottom: 1px solid var(--mock-line);
 }
-.mock-conversations > p { padding: 16px; }
+.mock-thread-list { overflow-y: auto; overscroll-behavior: contain; }
+.mock-thread-list > p { padding: 16px; }
 .mock-filters, .mock-lab-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -148,8 +154,9 @@ html[data-theme="dark"] .mock-inbox :is(input, select, textarea) {
 .mock-thread time { max-width: 82px; }
 .mock-conversation {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   min-width: 0;
+  min-height: 0;
   background: var(--mock-chat);
 }
 .mock-conversation > header {
@@ -164,13 +171,29 @@ html[data-theme="dark"] .mock-inbox :is(input, select, textarea) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 12px;
-  padding: 18px;
+  gap: 10px;
+  padding: clamp(14px, 3vw, 30px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-image: radial-gradient(var(--mock-line) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.mock-conversation > header p { font-size: 13px; color: var(--mock-muted); }
+.mock-inbox .mock-back { display: none; }
+.mock-chat-date {
+  justify-self: center;
+  padding: 4px 12px;
+  border: 1px solid var(--mock-line);
+  border-radius: 99px;
+  background: var(--mock-panel);
+  font-size: 11px;
 }
 .mock-bubble {
   justify-self: end;
-  width: min(100%, 520px);
-  padding: 12px;
+  width: fit-content;
+  min-width: min(100%, 180px);
+  max-width: min(88%, 480px);
+  padding: 10px 14px;
   border: 1px solid var(--mock-line);
   border-radius: 15px 6px 15px 15px;
   background: var(--mock-bubble);
@@ -184,8 +207,14 @@ html[data-theme="dark"] .mock-inbox :is(input, select, textarea) {
   gap: 6px;
   font-size: 11px;
 }
-.mock-bubble > p { margin-block: 9px; white-space: pre-wrap; }
-.mock-bubble footer { color: var(--mock-muted); }
+.mock-bubble > p { margin-block: 7px; white-space: pre-wrap; font-size: 14px; line-height: 1.45; }
+.mock-bubble footer { justify-content: end; color: var(--mock-muted); }
+.mock-delivery { color: var(--mock-accent); }
+.mock-bubble[data-status="failed"] { border-inline-end: 3px solid var(--mock-danger); }
+.mock-bubble[data-status="failed"] .mock-delivery { color: var(--mock-danger); }
+.mock-feedback-link { display: block; margin-block: 8px; }
+.mock-message-tools { margin-top: 6px; color: var(--mock-muted); font-size: 11px; }
+.mock-message-tools summary { width: fit-content; cursor: pointer; }
 .mock-outcomes { margin-top: 8px; }
 .mock-outcomes button { padding: 4px 8px; font-size: 11px; }
 .mock-pagination { padding: 12px; font-size: 12px; }
@@ -223,6 +252,11 @@ html[data-theme="dark"] .mock-inbox :is(input, select, textarea) {
 .mock-inbox .mock-message-error { color: var(--mock-danger); }
 @media (max-width: 700px) {
   .mock-workspace, .mock-lab-fields { grid-template-columns: minmax(0, 1fr); }
-  .mock-conversations { border-right: 0; max-height: 42vh; overflow-y: auto; }
-  .mock-conversation { border-top: 1px solid var(--mock-line); }
+  .mock-workspace { grid-template-rows: minmax(0, 1fr); }
+  .mock-conversations { border-right: 0; }
+  .mock-workspace[data-show-conversation="false"] .mock-conversation,
+  .mock-workspace[data-show-conversation="true"] .mock-conversations { display: none; }
+  .mock-inbox .mock-back { display: inline-flex; flex: 0 0 auto; font-size: 11px; }
+  .mock-conversation > header { gap: 8px; padding: 12px; }
+  .mock-bubble { max-width: 96%; }
 }

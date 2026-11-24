@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { api } from "../api/client.js";
 import { useAppLanguage } from "../i18n.jsx";
@@ -139,7 +139,18 @@ export default function MockNotifications() {
   const [historyError, setHistoryError] = useState("");
   const [running, setRunning] = useState("");
   const [showTest, setShowTest] = useState(false);
+  const [showConversation, setShowConversation] = useState(false);
+  const historyRef = useRef(null);
+  const followLatest = useRef(true);
   const patientId = selected?.patientId;
+  const messages = history?.patientId === patientId ? history?.messages : null;
+  const latestId = messages?.[0]?.id;
+
+  useLayoutEffect(() => {
+    const panel = historyRef.current;
+    if (panel && historyPage === 1 && followLatest.current)
+      panel.scrollTop = panel.scrollHeight;
+  }, [historyPage, latestId, patientId, showConversation]);
 
   useEffect(() => {
     if (!session) return undefined;
@@ -183,7 +194,9 @@ export default function MockNotifications() {
   }, [session, patientId, historyPage, type, status, revision]);
 
   const selectConversation = (item) => {
+    followLatest.current = true;
     setSelected(item);
+    setShowConversation(true);
     setHistoryPage(1);
     setHistoryError("");
   };
@@ -200,8 +213,9 @@ export default function MockNotifications() {
     }
   }
   if (!session) return <Navigate to="/login" replace />;
-  const time = (value) => new Date(value).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
-  const messages = history?.patientId === patientId ? history?.messages : null;
+  const time = new Intl.DateTimeFormat(locale, { timeStyle: "short" });
+  const day = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const orderedMessages = messages?.toReversed();
   return (
     <main className="mock-inbox">
       <header className="mock-header">
@@ -219,7 +233,7 @@ export default function MockNotifications() {
         setRevision((value) => value + 1);
       }} />}
       {error && <p className="mock-error" role="alert">{error}</p>}
-      <div className="mock-workspace">
+      <div className="mock-workspace" data-show-conversation={showConversation}>
         <aside className="mock-conversations" aria-label="Conversations">
           <header><h2>Conversations</h2>
             <input aria-label="Search by patient name or phone number" placeholder="Search name or phone" type="search" value={q} onChange={(event) => { setPage(1); setQuery(event.target.value); }} />
@@ -234,40 +248,74 @@ export default function MockNotifications() {
               </select>
             </div>
           </header>
-          {!conversations && !error && <p role="status">Loading conversations…</p>}
-          {conversations?.messages.length === 0 && <p>No matching conversations.</p>}
-          {conversations?.messages.map((item) => (
-            <button className="mock-thread" key={item.patientId} type="button" aria-pressed={patientId === item.patientId} onClick={() => selectConversation(item)}>
-              <span className="mock-avatar" aria-hidden="true">{item.patientName.slice(0, 1)}</span>
-              <span className="mock-thread-text"><strong>{item.patientName}</strong>{item.phone && <small>{item.phone}</small>}<span>{item.message}</span></span>
-              <time dateTime={item.createdAt}>{time(item.createdAt)}</time>
-            </button>
-          ))}
-          <Pagination page={page} setPage={setPage} hasMore={conversations?.hasMore} />
+          <div className="mock-thread-list">
+            {!conversations && !error && <p role="status">Loading conversations…</p>}
+            {conversations?.messages.length === 0 && <p>No matching conversations.</p>}
+            {conversations?.messages.map((item) => (
+              <button className="mock-thread" key={item.patientId} type="button" aria-pressed={patientId === item.patientId} onClick={() => selectConversation(item)}>
+                <span className="mock-avatar" aria-hidden="true">{item.patientName.slice(0, 1)}</span>
+                <span className="mock-thread-text">
+                  <strong>{item.patientName}</strong>
+                  {item.phone && <small dir="ltr">{item.phone}</small>}
+                  <span>{item.message || types[item.type] || item.type}</span>
+                </span>
+                <time dateTime={item.createdAt}>{day.format(new Date(item.createdAt))}</time>
+              </button>
+            ))}
+            <Pagination page={page} setPage={setPage} hasMore={conversations?.hasMore} />
+          </div>
         </aside>
         <section className="mock-conversation" aria-label="Selected conversation">
-          {selected && <header><span className="mock-avatar" aria-hidden="true">{selected.patientName.slice(0, 1)}</span><div><h2>{selected.patientName}</h2>{selected.phone && <p>{selected.phone}</p>}</div></header>}
-          <div className="mock-history">
+          <header>
+            <button className="mock-back" type="button" onClick={() => setShowConversation(false)}>← Conversations</button>
+            {selected && <>
+              <span className="mock-avatar" aria-hidden="true">{selected.patientName.slice(0, 1)}</span>
+              <div><h2>{selected.patientName}</h2>{selected.phone && <p dir="ltr">{selected.phone}</p>}</div>
+            </>}
+          </header>
+          <div className="mock-history" ref={historyRef} onScroll={(event) => {
+            const panel = event.currentTarget;
+            followLatest.current = panel.scrollHeight - panel.clientHeight - panel.scrollTop < 48;
+          }}>
             {!selected && <p>Select a conversation or simulate a test message.</p>}
             {selected && !messages && !historyError && <p role="status">Loading messages…</p>}
             {historyError && <p role="alert">{historyError}</p>}
             {messages?.length === 0 && <p>No matching messages.</p>}
-            {messages && <Pagination page={historyPage} setPage={setHistoryPage} hasMore={history.hasMore} older="Older messages" />}
-            {messages?.toReversed().map((item) => (
-              <article className="mock-bubble" key={item.id} data-status={item.status}>
-                <header><strong>{types[item.type] || item.type}</strong><span>Simulated</span></header>
-                <p>{item.message}</p>
-                {item.feedbackUrl && (
-                  <a className="mock-feedback-link" href={item.feedbackUrl}>Give feedback</a>
-                )}
-                {item.error && <p className="mock-message-error">{item.error}</p>}
-                <footer><time dateTime={item.createdAt}>{time(item.createdAt)}</time><span>{statuses[item.status] || item.status}</span></footer>
-                <div className="mock-outcomes">
-                  <button type="button" disabled={Boolean(running)} onClick={() => updateOutcome(item.id, "delivery")}>Mark delivered</button>
-                  <button type="button" disabled={Boolean(running)} onClick={() => updateOutcome(item.id, "failure")}>Mark failed</button>
-                </div>
-              </article>
-            ))}
+            {messages && <Pagination page={historyPage} setPage={(value) => {
+              followLatest.current = value === 1;
+              if (historyRef.current) historyRef.current.scrollTop = 0;
+              setHistoryPage(value);
+            }} hasMore={history.hasMore} older="Older messages" />}
+            {orderedMessages?.map((item, index) => {
+              const date = day.format(new Date(item.createdAt));
+              const previous = orderedMessages[index - 1];
+              return (
+                <Fragment key={item.id}>
+                  {(!previous || day.format(new Date(previous.createdAt)) !== date) && (
+                    <time className="mock-chat-date" dateTime={item.createdAt}>{date}</time>
+                  )}
+                  <article className="mock-bubble" data-status={item.status}>
+                    <header><strong>{types[item.type] || item.type}</strong></header>
+                    <p>{item.message}</p>
+                    {item.feedbackUrl && (
+                      <a className="mock-feedback-link" href={item.feedbackUrl}>Give feedback</a>
+                    )}
+                    {item.error && <p className="mock-message-error">{item.error}</p>}
+                    <footer>
+                      <time dateTime={item.createdAt}>{time.format(new Date(item.createdAt))}</time>
+                      <span className="mock-delivery">{statuses[item.status] || item.status}</span>
+                    </footer>
+                    <details className="mock-message-tools">
+                      <summary>Delivery controls</summary>
+                      <div className="mock-outcomes">
+                        <button type="button" disabled={Boolean(running)} onClick={() => updateOutcome(item.id, "delivery")}>Mark delivered</button>
+                        <button type="button" disabled={Boolean(running)} onClick={() => updateOutcome(item.id, "failure")}>Mark failed</button>
+                      </div>
+                    </details>
+                  </article>
+                </Fragment>
+              );
+            })}
           </div>
           <footer className="mock-disclaimer">Simulated only. No messages are sent to real WhatsApp numbers.</footer>
         </section>

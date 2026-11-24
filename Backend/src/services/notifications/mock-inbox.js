@@ -8,7 +8,7 @@ const projection = `
          n.provider_reference AS "providerMessageId", n.created_at AS "createdAt",
          n.updated_at AS "updatedAt", coalesce(p.id::text, 'system') AS "patientId",
          coalesce(p.name, 'Simulator') AS "patientName",
-         CASE WHEN p.mobile IS NOT NULL THEN '•••• ' || right(p.mobile, 4) END AS phone,
+         p.mobile AS phone,
          CASE WHEN n.type = 'visit_completed' THEN n.payload->'variables'->>0 END AS "feedbackUrl",
          CASE WHEN n.type = 'otp_recovery' THEN NULL ELSE n.message END AS message
     FROM notifications n
@@ -65,7 +65,7 @@ export async function listMockMessages(clinicId, options = {}) {
 
 export async function listMockPatients(clinicId, q = "") {
   return AppDataSource.query(
-    `SELECT p.id, p.name, '•••• ' || right(p.mobile, 4) AS phone
+    `SELECT p.id, p.name, p.mobile AS phone
        FROM patients p
       WHERE EXISTS (SELECT 1 FROM registrations r WHERE r.patient_id = p.id AND r.clinic_id = $1)
         AND (p.name ILIKE $2 OR p.mobile LIKE $2)
