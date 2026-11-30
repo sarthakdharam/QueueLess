@@ -22,6 +22,7 @@ import {
 } from "../services/patient/clinic-availability.js";
 import { activeEmergencyForSlot } from "../services/clinic/doctor-emergencies.js";
 import { dispatchNotification } from "../services/notifications/dispatch.js";
+import { queuePriority } from "../services/queue/queue-order.js";
 import { estimateQueueWait } from "../services/queue/wait-estimate.js";
 import {
   RESCHEDULABLE_APPOINTMENT_STATUSES,
@@ -89,10 +90,7 @@ export async function getPatientRegistration(req, res, next) {
           sessionId: raw.session_id,
         })
         .select(["r.id AS registration_id"])
-        .orderBy(
-          "CASE WHEN a.status IN ('booked', 'checked_in') AND a.scheduled_at <= now() THEN 0 WHEN a.scheduled_at IS NULL OR a.status = 'returned' THEN 1 ELSE 2 END",
-          "ASC",
-        )
+        .orderBy(queuePriority, "ASC")
         .addOrderBy("a.scheduled_at", "ASC", "NULLS LAST")
         .addOrderBy("q.queue_order", "ASC")
         .getRawMany();

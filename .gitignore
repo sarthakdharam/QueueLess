@@ -26,3 +26,4 @@ coverage/
 *.sqlite
 *.db
 
+/.local-ai/

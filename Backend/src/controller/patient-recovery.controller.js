@@ -16,6 +16,7 @@ import { sendRecoveryOtp } from "../services/notifications/dispatch.js";
 import { mobileLookupCandidates } from "../services/patient/mobile-lookup.js";
 import { isOtpChallengeUsable } from "../services/patient/credential-policy.js";
 import { isFeedbackKeyValid } from "../services/patient/feedback-links.js";
+import { queuePriority } from "../services/queue/queue-order.js";
 
 async function recoveryMobile({ mobile, feedbackKey, feedbackReference }) {
   if (feedbackKey === undefined) return normalizeMobile(mobile);
@@ -162,8 +163,7 @@ export async function getMyAppointments(req, res, next) {
       WITH queue_rank AS (
         SELECT q.registration_id,
           row_number() OVER (PARTITION BY q.session_id ORDER BY
-            CASE WHEN a.status IN ('booked', 'checked_in') AND a.scheduled_at <= now() THEN 0
-                 WHEN a.scheduled_at IS NULL OR a.status = 'returned' THEN 1 ELSE 2 END,
+            ${queuePriority},
             a.scheduled_at ASC NULLS LAST, q.queue_order ASC)::int AS position
         FROM queue_entries q
         JOIN registrations r ON r.id = q.registration_id

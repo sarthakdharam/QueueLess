@@ -19,7 +19,14 @@ import {
 import { recordClinicNotification } from "../services/notifications/clinic-notifications.js";
 import { transitionFor } from "../services/queue/transitions.js";
 import { availableConsultationDoctors } from "../services/queue/consultation-doctors.js";
-import { availableDoctor, callableAppointment, queuePriority } from "../services/queue/queue-order.js";
+import {
+  availableDoctor,
+  callableAppointment,
+  emergencyArrival,
+  firstEmergencyForDoctor,
+  lockEmergencyPriority,
+  queuePriority,
+} from "../services/queue/queue-order.js";
 
 export async function callNextPatient(req, res, next) {
   const clinicId = req.auth.clinicId;
@@ -52,6 +59,7 @@ export async function callNextPatient(req, res, next) {
           "q.token_number AS token_number",
         ])
         .orderBy(queuePriority, "ASC")
+        .addOrderBy(emergencyArrival, "ASC", "NULLS LAST")
         .addOrderBy("a.scheduled_at", "ASC", "NULLS LAST")
         .addOrderBy("q.queue_order", "ASC")
         .limit(1)
@@ -235,6 +243,7 @@ export async function transitionQueueEntry(req, res, next) {
           throw Object.assign(new Error("Choose an available doctor."), { status: 400 });
         if (entry.doctor_id && requestedDoctor && entry.doctor_id !== requestedDoctor)
           throw Object.assign(new Error("This patient already has an assigned doctor."), { status: 409 });
+        await lockEmergencyPriority(manager, req.auth.clinicId, day);
         // Starts for booked and unassigned patients share this doctor lock.
         const [doctor] = await manager.query(
           "SELECT id FROM doctors WHERE id = $1 AND clinic_id = $2 FOR NO KEY UPDATE",
@@ -245,6 +254,14 @@ export async function transitionQueueEntry(req, res, next) {
         );
         if (!available?.length)
           throw Object.assign(new Error("This doctor is no longer available."), { status: 409 });
+        const firstEmergency = await firstEmergencyForDoctor(
+          manager, req.auth.clinicId, day, doctorId,
+        );
+        if (firstEmergency && firstEmergency !== entry.registration_id)
+          throw Object.assign(
+            new Error("An emergency patient has priority for this doctor."),
+            { status: 409 },
+          );
         if (!entry.doctor_id) assignedDoctorId = doctorId;
       }
       if (req.params.action === "return") {
@@ -262,10 +279,7 @@ export async function transitionQueueEntry(req, res, next) {
             sessionId: entry.session_id,
           })
           .select(["q.id AS id", "q.queue_order AS queue_order"])
-          .orderBy(
-            "CASE WHEN a.status IN ('booked', 'checked_in') AND a.scheduled_at <= now() THEN 0 WHEN a.scheduled_at IS NULL OR a.status = 'returned' THEN 1 ELSE 2 END",
-            "ASC",
-          )
+          .orderBy(queuePriority, "ASC")
           .addOrderBy("a.scheduled_at", "ASC", "NULLS LAST")
           .addOrderBy("q.queue_order", "ASC")
           .getRawMany();

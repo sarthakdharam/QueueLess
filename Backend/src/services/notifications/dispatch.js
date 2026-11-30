@@ -165,8 +165,10 @@ export async function notifyApproachingPatients(clinicId, sessionId, checkedInRe
   const rows = await AppDataSource.query(
     `SELECT q.id AS queue_id, q.registration_id, p.name, p.mobile, r.reference, r.consent_to_contact
        FROM queue_entries q JOIN registrations r ON r.id = q.registration_id JOIN patients p ON p.id = r.patient_id
+       LEFT JOIN appointments a ON a.registration_id = r.id
       WHERE q.session_id = $1 AND q.status = 'waiting'
-      ORDER BY q.queue_order ASC LIMIT $2`,
+        AND ${callableAppointment} AND ${availableDoctor}
+      ORDER BY ${queuePriority}, a.scheduled_at ASC NULLS LAST, q.queue_order ASC LIMIT $2`,
     [sessionId, threshold],
   );
   for (const patient of approachingPatients(rows, threshold)) {

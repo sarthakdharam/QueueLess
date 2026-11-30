@@ -8,7 +8,10 @@
     "migration:revert": "typeorm migration:revert -d src/config/data-source.js",
     "test": "node --test test/*.test.js",
     "seed:demo": "node src/seed/demo.js",
-    "dev": "nodemon src/server.js",
+    "seed:faq": "node src/seed/clinic-faq.js",
+    "faq:poc": "node src/seed/evaluate-clinic-faq.js",
+    "predev": "node src/config/start-local-postgres.js",
+    "dev": "node src/config/run-dev.js",
     "start": "node src/server.js"
   },
   "keywords": [],

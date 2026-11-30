@@ -50,10 +50,14 @@ export default function ConfirmDialog({
     }
     const first = items[0];
     const last = items[items.length - 1];
+    const focused = document.activeElement;
+    const firstRadioGroup =
+      first instanceof HTMLInputElement && first.type === "radio" && first.name &&
+      focused instanceof HTMLInputElement && focused.type === "radio" &&
+      focused.name === first.name;
     if (
       event.shiftKey &&
-      (document.activeElement === first ||
-        document.activeElement === dialogRef.current)
+      (focused === first || focused === dialogRef.current || firstRadioGroup)
     ) {
       event.preventDefault();
       last.focus();

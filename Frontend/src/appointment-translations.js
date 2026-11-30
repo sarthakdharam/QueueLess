@@ -1,5 +1,12 @@
 export const appointmentTranslations = {
   hi: {
+    "An emergency patient has priority for this doctor.": "इस डॉक्टर के लिए आपातकालीन मरीज़ को प्राथमिकता है।",
+    "Walk-in priority": "वॉक-इन की प्राथमिकता",
+    "Regular": "सामान्य",
+    "Emergency": "आपातकालीन",
+    "Priority for the next available consultation.": "अगले उपलब्ध परामर्श के लिए प्राथमिकता।",
+    "Joins the regular queue in arrival order.": "पहुँचने के क्रम में सामान्य कतार में जुड़ता है।",
+    "Specialty not listed": "विशेषज्ञता दर्ज नहीं है",
     "Consultation started.":
       "परामर्श शुरू हो गया।",
     "Choose an available doctor.":
@@ -159,6 +166,13 @@ export const appointmentTranslations = {
       "सत्यापन कोड का अनुरोध किया गया।",
   },
   bn: {
+    "An emergency patient has priority for this doctor.": "এই ডাক্তারের জন্য জরুরি রোগী অগ্রাধিকার পাবেন।",
+    "Walk-in priority": "ওয়াক-ইনের অগ্রাধিকার",
+    "Regular": "সাধারণ",
+    "Emergency": "জরুরি",
+    "Priority for the next available consultation.": "পরবর্তী খালি পরামর্শের জন্য অগ্রাধিকার।",
+    "Joins the regular queue in arrival order.": "আসার ক্রমে সাধারণ সারিতে যোগ হয়।",
+    "Specialty not listed": "বিশেষত্ব উল্লেখ করা হয়নি",
     "Consultation started.":
       "পরামর্শ শুরু হয়েছে।",
     "Choose an available doctor.":
@@ -318,6 +332,13 @@ export const appointmentTranslations = {
       "যাচাইকরণ কোডের অনুরোধ করা হয়েছে।",
   },
   ta: {
+    "An emergency patient has priority for this doctor.": "இந்த மருத்துவரிடம் அவசர நோயாளிக்கு முன்னுரிமை உண்டு.",
+    "Walk-in priority": "முன்பதிவில்லா வருகைக்கான முன்னுரிமை",
+    "Regular": "வழக்கமானது",
+    "Emergency": "அவசரம்",
+    "Priority for the next available consultation.": "அடுத்து கிடைக்கும் ஆலோசனைக்கு முன்னுரிமை.",
+    "Joins the regular queue in arrival order.": "வருகை வரிசைப்படி வழக்கமான வரிசையில் சேரும்.",
+    "Specialty not listed": "சிறப்புத் துறை குறிப்பிடப்படவில்லை",
     "Consultation started.":
       "ஆலோசனை தொடங்கியது.",
     "Choose an available doctor.":
@@ -477,6 +498,13 @@ export const appointmentTranslations = {
       "சரிபார்ப்புக் குறியீடு கோரப்பட்டது.",
   },
   te: {
+    "An emergency patient has priority for this doctor.": "ఈ డాక్టర్‌కు అత్యవసర రోగికి ప్రాధాన్యం ఉంది.",
+    "Walk-in priority": "వాక్‌ఇన్ ప్రాధాన్యత",
+    "Regular": "సాధారణం",
+    "Emergency": "అత్యవసరం",
+    "Priority for the next available consultation.": "తదుపరి అందుబాటులో ఉన్న సంప్రదింపుకు ప్రాధాన్యత.",
+    "Joins the regular queue in arrival order.": "వచ్చిన క్రమంలో సాధారణ క్యూలో చేరుతుంది.",
+    "Specialty not listed": "ప్రత్యేకత నమోదు కాలేదు",
     "Consultation started.":
       "సంప్రదింపు ప్రారంభమైంది.",
     "Choose an available doctor.":
@@ -636,6 +664,13 @@ export const appointmentTranslations = {
       "ధృవీకరణ కోడ్ అభ్యర్థించబడింది.",
   },
   mr: {
+    "An emergency patient has priority for this doctor.": "या डॉक्टरांकडे आपत्कालीन रुग्णाला प्राधान्य आहे.",
+    "Walk-in priority": "वॉक-इनचा प्राधान्यक्रम",
+    "Regular": "नियमित",
+    "Emergency": "आपत्कालीन",
+    "Priority for the next available consultation.": "पुढील उपलब्ध तपासणीसाठी प्राधान्य.",
+    "Joins the regular queue in arrival order.": "आगमनाच्या क्रमाने नियमित रांगेत सामील होतो.",
+    "Specialty not listed": "विशेषज्ञता नमूद केलेली नाही",
     "Consultation started.":
       "तपासणी सुरू झाली.",
     "Choose an available doctor.":

@@ -40,7 +40,7 @@ The backend resolves the root `.env` relative to its own source file, so it load
 
 ### Windows workspace database
 
-If your workspace was provisioned with a dedicated PostgreSQL instance under `Database/.local-postgres`, it uses `127.0.0.1:5433` and stores its data in the Git-ignored `data` subdirectory. To start it again after a Windows restart, run this from the project root in PowerShell:
+If your workspace was provisioned with a dedicated PostgreSQL instance under `Database/.local-postgres`, it uses `127.0.0.1:5433` and stores its data in the Git-ignored `data` subdirectory. Running `npm.cmd --prefix Backend run dev` from the project root starts that instance when needed. To start just PostgreSQL, run this from the project root in PowerShell:
 
 ```powershell
 & 'C:/Program Files/PostgreSQL/17/bin/pg_ctl.exe' start -D 'Database/.local-postgres/data' -l 'Database/.local-postgres/postgres.log' -w
@@ -265,3 +265,30 @@ Before a clinic pilot, use a clinic-approved test environment and consented test
 - **Database does not exist:** Confirm the existing database is named `queueless`; this application will not create it.
 - **Port already in use:** Check whether PostgreSQL (5432), backend (3000), or Vite (5173) is already using its port.
 - **Frontend API request fails:** Keep the backend running at `127.0.0.1:3000`; Vite forwards `/api` requests to it.
+# Clinic FAQ assistant
+
+The **Ask the clinic** panel appears on booking pages for clinics with FAQ entries. Test 1 includes 19 topics in English and Hindi covering clinic information, booking, check-in, queue issues, turn alerts, OTPs, cancellations, rescheduling, and feedback.
+
+```powershell
+npm.cmd --prefix Backend run migration:run
+npm.cmd --prefix Backend run seed:faq
+```
+
+PostgreSQL finds a relevant FAQ for the selected clinic. The backend pairs the question with that FAQ and answer rules, then asks a local model to draft a reply. The answer includes the original FAQ as its source. When retrieval finds no match, the backend returns the fallback without calling the model. In development, **Retrieval details** shows which search phrase matched.
+
+Set `FAQ_LOCAL_MODEL` in the root `.env` to the name of an installed local model served through the Ollama chat endpoint at `127.0.0.1:11434`. Configure the model server for local inference. With the setting empty or the model unavailable, the panel displays the approved FAQ excerpt and labels it accordingly.
+
+Set `FAQ_EMBEDDING_MODEL` to an installed local embedding model to enable semantic search. When keyword search only finds a loose match or finds none, the backend compares the question with clinic FAQ topics using cosine similarity. The EmbeddingGemma profile uses the model’s query and document prompts with curated FAQ phrases, a minimum score of 0.40, and a 0.05 lead over the next distinct topic. Other models start at 0.72 and 0.06. Evaluate the thresholds on new questions for each model.
+
+Try “What are the clinic hours?”, “They called my token while I was outside. What should I do?”, and “Can you guarantee I’ll be seen in ten minutes?” to see a direct match, a paraphrase match, and the fallback.
+
+Run the Test 1 proof of concept from the repository root:
+
+```powershell
+npm.cmd --prefix Backend run faq:poc
+npm.cmd --prefix Backend run faq:poc -- --live
+```
+
+The first command runs a keyword-only baseline. The live run uses the configured local chat and embedding models. Both send the same synthetic questions through an isolated loopback API instance and print the expected topic, actual source, retrieval strategy, and answer. The live run requires generated answers for supported cases. Review the answers alongside their FAQ sources, since the automated checks only verify the topic and a few expected terms.
+
+The local PoC used `FAQ_EMBEDDING_MODEL=embeddinggemma` and `FAQ_LOCAL_MODEL=qwen2.5:1.5b`. Start Ollama in local-only mode with `OLLAMA_NO_CLOUD=1` before launching QueueLess.

@@ -31,6 +31,7 @@ export default function ClinicDashboard() {
     mobile: "",
     doctorId: "",
     notes: "",
+    priority: "regular",
     consentToContact: false,
   });
   const [error, setError] = useState("");
@@ -135,7 +136,7 @@ export default function ClinicDashboard() {
       const { data } = await api.post("/clinic/walk-ins", form, {
         successToast: false,
       });
-      setForm({ name: "", mobile: "", doctorId: "", notes: "", consentToContact: false });
+      setForm({ name: "", mobile: "", doctorId: "", notes: "", priority: "regular", consentToContact: false });
       setFieldErrors({});
       setToast(
         `Token ${data.registration.tokenNumber} added · ${data.registration.reference}`,
@@ -311,6 +312,7 @@ export default function ClinicDashboard() {
   const doctorOptions = (dashboard.availableDoctors || []).map((doctor) => ({
     value: doctor.id,
     label: doctor.name,
+    specialization: doctor.specialization?.trim(),
   }));
   const selectedConsultationDoctor = doctorOptions.some(({ value }) => value === consultationDoctor)
     ? consultationDoctor
@@ -541,6 +543,7 @@ export default function ClinicDashboard() {
                             </td>
                             <td>
                               <b>{row.patient_name}</b>
+                              {row.is_emergency && <small className="queue-emergency-badge">Emergency</small>}
                               <small>{row.patient_mobile}</small>
                               {row.consent_to_contact === false && (
                                 <small className="queue-contact-off">Messaging off</small>
@@ -590,6 +593,12 @@ export default function ClinicDashboard() {
                                 {row.queue_status === "called" && (
                                   <>
                                     <button
+                                      className="queue-start-button"
+                                      aria-describedby={
+                                        isViewingToday && !row.doctor_id && !doctorOptions.length
+                                          ? `doctor-status-${row.queue_id}`
+                                          : undefined
+                                      }
                                       disabled={
                                         !isViewingToday ||
                                         !!pendingQueueId ||
@@ -611,7 +620,9 @@ export default function ClinicDashboard() {
                                       Start
                                     </button>
                                     {isViewingToday && !row.doctor_id && !doctorOptions.length && (
-                                      <small>No doctors available</small>
+                                      <small className="queue-doctor-status" id={`doctor-status-${row.queue_id}`}>
+                                        No doctors available
+                                      </small>
                                     )}
                                     <button
                                       className="quiet-action"
@@ -696,6 +707,26 @@ export default function ClinicDashboard() {
                 <span className="plus-mark">＋</span>
               </div>
               <form noValidate onSubmit={addWalkIn}>
+                <fieldset className="walkin-priority">
+                  <legend>Walk-in priority</legend>
+                  <div className="walkin-priority-options">
+                    {[["regular", "Regular"], ["emergency", "Emergency"]].map(([value, label]) => (
+                      <label key={value}>
+                        <input
+                          type="radio"
+                          name="walk-in-priority"
+                          value={value}
+                          checked={form.priority === value}
+                          onChange={() => setForm((current) => ({ ...current, priority: value }))}
+                        />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                  <p>{form.priority === "emergency"
+                    ? "Priority for the next available consultation."
+                    : "Joins the regular queue in arrival order."}</p>
+                </fieldset>
                 <label className={fieldErrors.name ? "has-field-error" : ""}>
                   Patient name<span className="required-mark">*</span>
                   <input
@@ -800,20 +831,36 @@ export default function ClinicDashboard() {
               dialogAction.queueId, "start", { doctorId: selectedConsultationDoctor }, true,
             )}
           >
-            {doctorOptions.length ? (
-              <DropdownSelect
-                label="Choose an available doctor"
-                placeholder="Choose an available doctor"
-                value={selectedConsultationDoctor}
-                options={doctorOptions}
-                onChange={(doctorId) => {
-                  setConsultationDoctor(doctorId);
-                  setDialogError("");
-                }}
-              />
-            ) : (
-              <p role="status">No doctors available</p>
-            )}
+            <fieldset className="consultation-doctors" disabled={pendingQueueId === dialogAction.queueId}>
+              {doctorOptions.length ? (
+                <>
+                  <legend>Choose an available doctor</legend>
+                  {doctorOptions.map(({ value, label, specialization }) => (
+                    <label className="consultation-doctor" key={value}>
+                      <span className="consultation-doctor-initial" aria-hidden="true">
+                        {label.trim().slice(0, 1).toLocaleUpperCase(locale)}
+                      </span>
+                      <span className="consultation-doctor-details">
+                        <span className="consultation-doctor-name">{label}</span>
+                        <small>{specialization || "Specialty not listed"}</small>
+                      </span>
+                      <input
+                        type="radio"
+                        name="consultation-doctor"
+                        value={value}
+                        checked={selectedConsultationDoctor === value}
+                        onChange={() => {
+                          setConsultationDoctor(value);
+                          setDialogError("");
+                        }}
+                      />
+                    </label>
+                  ))}
+                </>
+              ) : (
+                <p className="consultation-doctors-empty" role="status">No doctors available</p>
+              )}
+            </fieldset>
           </ConfirmDialog>
         )}
         {dialogAction && dialogAction.action !== "assign-doctor" && (

@@ -37,6 +37,8 @@ import { RefreshToken } from "../entities/RefreshToken.js";
 import { RefreshTokens1760000010000 } from "../migrations/1760000010000-RefreshTokens.js";
 import { MockNotificationMessages1760000011000 } from "../migrations/1760000011000-MockNotificationMessages.js";
 import { MockQueueProgress1760000012000 } from "../migrations/1760000012000-MockQueueProgress.js";
+import { ClinicFaqs1760000013000 } from "../migrations/1760000013000-ClinicFaqs.js";
+import { EmergencyWalkIn1760000014000 } from "../migrations/1760000014000-EmergencyWalkIn.js";
 
 const currentFile = fileURLToPath(import.meta.url);
 const currentDirectory = path.dirname(currentFile);
@@ -95,6 +97,8 @@ export const AppDataSource = new DataSource({
     RefreshTokens1760000010000,
     MockNotificationMessages1760000011000,
     MockQueueProgress1760000012000,
+    ClinicFaqs1760000013000,
+    EmergencyWalkIn1760000014000,
   ],
   synchronize: false,
   logging: false,

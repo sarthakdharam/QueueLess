@@ -14,17 +14,20 @@ import { notifyApproachingPatients, notifyMockRegistration } from "../services/n
 import { recordClinicNotification } from "../services/notifications/clinic-notifications.js";
 import { normalizeMobile } from "../services/patient/mobile.js";
 import { activeEmergencyForSlot } from "../services/clinic/doctor-emergencies.js";
+import { lockEmergencyPriority } from "../services/queue/queue-order.js";
 
 export async function registerWalkIn(req, res, next) {
   const clinicId = req.auth.clinicId;
   const doctorId = req.body.doctorId || null;
   const mobile = normalizeMobile(req.body.mobile);
+  const isEmergency = req.body.priority === "emergency";
   const day = await AppDataSource.getRepository(Clinic)
     .findOneBy({ id: clinicId })
     .then((clinic) => clinicToday(clinic.timeZone));
   const lockKey = `queue:${clinicId}:${doctorId || "all"}:${day}`;
   try {
     const result = await AppDataSource.transaction(async (manager) => {
+      if (isEmergency) await lockEmergencyPriority(manager, clinicId, day);
       await manager.query("SELECT pg_advisory_xact_lock(hashtext($1))", [
         lockKey,
       ]);
@@ -111,6 +114,7 @@ export async function registerWalkIn(req, res, next) {
               doctorId,
               patientId: patientRows[0].id,
               visitType: "walk_in",
+              isEmergency,
               notes: req.body.notes?.trim() || null,
               consentToContact: req.body.consentToContact === true,
               status: "waiting",
@@ -141,7 +145,7 @@ export async function registerWalkIn(req, res, next) {
               action: "walk_in_registered",
               entityType: "registration",
               entityId: registration.id,
-              metadata: { tokenNumber },
+              metadata: { tokenNumber, priority: isEmergency ? "emergency" : "regular" },
             }),
         );
       await recordClinicNotification(manager, {
@@ -173,6 +177,7 @@ export async function registerWalkIn(req, res, next) {
           status: result.registration.status,
           tokenNumber: result.tokenNumber,
           visitType: result.registration.visitType,
+          isEmergency: result.registration.isEmergency,
           createdAt: result.registration.createdAt,
         },
         message: "Walk-in registered and added to today's queue.",

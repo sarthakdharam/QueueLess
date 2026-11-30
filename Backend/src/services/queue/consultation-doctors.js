@@ -1,6 +1,6 @@
 export function availableConsultationDoctors(database, clinicId, day, doctorId = null) {
   return database.query(
-    `SELECT d.id, d.name FROM doctors d
+    `SELECT d.id, d.name, d.specialization FROM doctors d
       WHERE d.clinic_id = $1 AND d.status = 'active'
         AND ($3::uuid IS NULL OR d.id = $3)
         AND NOT EXISTS (

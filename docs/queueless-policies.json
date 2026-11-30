@@ -1,0 +1,79 @@
+{
+  "policies": [
+    {
+      "id": "booking-and-check-in",
+      "title": "Booking and Check-in",
+      "scope": "queueless",
+      "version": "0.1",
+      "status": "draft",
+      "language": "en",
+      "sections": [
+        {
+          "id": "book-a-visit",
+          "heading": "Book a visit online",
+          "text": "Open your clinic’s booking page. For a scheduled visit, choose an available doctor, date, and time, enter your details, and confirm the booking. Save your booking reference and keep your private appointment link handy."
+        },
+        {
+          "id": "arrive-and-check-in",
+          "heading": "Check in at reception",
+          "text": "When you arrive, give reception your name or booking reference. Reception checks you in and confirms your arrival. For a walk-in, ask reception if the clinic is accepting walk-ins and has availability."
+        },
+        {
+          "id": "follow-your-turn",
+          "heading": "Follow your queue status",
+          "text": "After check-in, open your private visit link or My Appointment to see your queue status. A position and estimated wait appear when available. Wait estimates can change as the clinic sees patients."
+        }
+      ]
+    },
+    {
+      "id": "appointment-recovery-and-otp",
+      "title": "Appointment Recovery and OTP Verification",
+      "scope": "queueless",
+      "version": "0.1",
+      "status": "draft",
+      "language": "en",
+      "sections": [
+        {
+          "id": "recover-a-visit",
+          "heading": "Find your visit or recover a private link",
+          "text": "Open My Appointment and enter the mobile number you used when registering. Verify that number with the six-digit code to view your available visits. Open the relevant visit and use the private link option if it appears."
+        },
+        {
+          "id": "verification-code",
+          "heading": "Use and protect your verification code",
+          "text": "Enter the code in QueueLess. It expires after 10 minutes and can be used once. Keep the code and your private appointment link to yourself."
+        },
+        {
+          "id": "code-help",
+          "heading": "Get help with a missing or expired code",
+          "text": "Check that you entered the mobile number used for the booking. When Resend code becomes available, request another code and use the latest one. Contact reception if you can no longer access that number or the code still hasn’t arrived."
+        }
+      ]
+    },
+    {
+      "id": "cancellation-and-rescheduling",
+      "title": "Appointment Cancellation and Rescheduling",
+      "scope": "queueless",
+      "version": "0.1",
+      "status": "draft",
+      "language": "en",
+      "sections": [
+        {
+          "id": "cancel-a-booking",
+          "heading": "Cancel an eligible appointment",
+          "text": "Open your private appointment link. If Cancel appointment is available, select it, review the displayed appointment time, and confirm. QueueLess marks the visit cancelled and frees that place in the appointment slot."
+        },
+        {
+          "id": "change-a-booking",
+          "heading": "Choose a new appointment time",
+          "text": "Use the change-time or reschedule option shown on your appointment page. Select an available date and time, confirm the change, and review the updated appointment details. The options depend on the visit status and clinic availability."
+        },
+        {
+          "id": "get-help-with-a-change",
+          "heading": "Get help with an unavailable option",
+          "text": "Contact reception if the cancellation or reschedule option is unavailable. If you missed a booked appointment, open My Appointment, verify your registered mobile number, and check the visit for a rebooking option. Reception can help if you need another way to arrange the visit."
+        }
+      ]
+    }
+  ]
+}

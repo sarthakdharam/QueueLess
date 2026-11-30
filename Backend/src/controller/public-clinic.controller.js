@@ -59,6 +59,10 @@ export async function getClinicDetails(req, res, next) {
     const result = await loadPublicClinic(req.params.clinicId);
     if (!result) return res.status(404).json({ error: "Clinic not found." });
     const { clinic, settings, doctors } = result;
+    const [{ enabled }] = await AppDataSource.query(
+      "SELECT EXISTS (SELECT 1 FROM clinic_faqs WHERE clinic_id = $1) AS enabled",
+      [clinic.id],
+    );
     return res.json({
       clinic: {
         id: clinic.id,
@@ -81,6 +85,7 @@ export async function getClinicDetails(req, res, next) {
           doctors.length,
       ),
       walkInsEnabled: Boolean(settings?.walkInsEnabled),
+      faqEnabled: enabled,
     });
   } catch (error) {
     return next(error);

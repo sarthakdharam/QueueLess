@@ -6,6 +6,7 @@ import { api } from "../api/client.js";
 import { FieldError } from "../components/FieldError.jsx";
 import DropdownSelect from "../components/DropdownSelect.jsx";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
+import ClinicFaq from "../components/ClinicFaq.jsx";
 import {
   mobileRule,
   minLength,
@@ -369,6 +370,9 @@ export default function ClinicBooking() {
         </p>
         {clinic?.contactNumber && (
           <p className="muted">Clinic phone: {clinic.contactNumber}</p>
+        )}
+        {availability.faqEnabled && clinic?.id === clinicId && (
+          <ClinicFaq key={clinicId} clinicId={clinicId} />
         )}
         {!availability.appointmentBookingEnabled &&
         !availability.walkInsEnabled ? (

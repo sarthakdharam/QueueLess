@@ -1,0 +1,52 @@
+.clinic-faq {
+  margin-block: 22px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper, transparent);
+  color: var(--ink);
+}
+
+.clinic-faq summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.clinic-faq-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.clinic-faq-form label,
+.clinic-faq-result details {
+  font-size: .875rem;
+}
+
+.clinic-faq-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.clinic-faq-controls input {
+  flex: 1 1 16rem;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.clinic-faq-result {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.clinic-faq-result p {
+  margin-block: 6px 10px;
+  overflow-wrap: anywhere;
+}

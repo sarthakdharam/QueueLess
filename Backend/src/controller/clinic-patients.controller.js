@@ -3,6 +3,7 @@ import { Clinic } from "../entities/Clinic.js";
 import { QueueEntry } from "../entities/QueueEntry.js";
 import { clinicToday } from "../services/clinic/time.js";
 import { HISTORY_EXCLUDED_TODAY } from "../services/clinic/patient-history.js";
+import { queuePriority } from "../services/queue/queue-order.js";
 
 const visitDateSql =
   "COALESCE((a.scheduled_at AT TIME ZONE :timeZone)::date, s.session_date)";
@@ -87,10 +88,7 @@ export async function getTodaysPatients(req, res, next) {
     const day = clinicToday(timeZone);
     const query = patientColumns(queueVisits(req.auth.clinicId, timeZone, { day }))
       .orderBy("s.id", "ASC")
-      .addOrderBy(
-        "CASE WHEN a.status IN ('booked', 'checked_in') AND a.scheduled_at <= now() THEN 0 WHEN a.scheduled_at IS NULL OR a.status = 'returned' THEN 1 ELSE 2 END",
-        "ASC",
-      )
+      .addOrderBy(queuePriority, "ASC")
       .addOrderBy("a.scheduled_at", "ASC", "NULLS LAST")
       .addOrderBy("q.queue_order", "ASC");
     if (req.query.q)

@@ -5,6 +5,7 @@ import { QueueEntry } from "../entities/QueueEntry.js";
 import { clinicToday } from "../services/clinic/time.js";
 import { validDate } from "../services/patient/clinic-availability.js";
 import { availableConsultationDoctors } from "../services/queue/consultation-doctors.js";
+import { emergencyArrival, queuePriority } from "../services/queue/queue-order.js";
 
 const ACTIVE_QUEUE_STATUSES = [
   "registered",
@@ -49,6 +50,7 @@ export async function getDashboard(req, res, next) {
         "r.reference AS reference",
         "r.status AS status",
         "r.visit_type AS visit_type",
+        "r.is_emergency AS is_emergency",
         "r.doctor_id AS doctor_id",
         "r.consent_to_contact AS consent_to_contact",
         "p.name AS patient_name",
@@ -56,10 +58,8 @@ export async function getDashboard(req, res, next) {
         "d.name AS doctor_name",
         "a.scheduled_at AS scheduled_at",
       ])
-      .orderBy(
-        "CASE WHEN a.status IN ('booked', 'checked_in') AND a.scheduled_at <= now() THEN 0 WHEN a.scheduled_at IS NULL OR a.status = 'returned' THEN 1 ELSE 2 END",
-        "ASC",
-      )
+      .orderBy(queuePriority, "ASC")
+      .addOrderBy(emergencyArrival, "ASC", "NULLS LAST")
       .addOrderBy("a.scheduled_at", "ASC", "NULLS LAST")
       .addOrderBy("q.queue_order", "ASC")
       .getRawMany();

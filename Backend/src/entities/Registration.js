@@ -23,6 +23,7 @@ export const Registration = new EntitySchema({
       default: "walk_in",
     },
     notes: { type: "varchar", length: 500, nullable: true },
+    isEmergency: { name: "is_emergency", type: "boolean", default: false },
     consentToContact: {
       name: "consent_to_contact",
       type: "boolean",
